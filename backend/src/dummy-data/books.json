@@ -1,0 +1,57 @@
+[
+  {
+    "id": "1",
+    "title": "Clean Code",
+    "author": "Robert C. Martinnn",
+    "isbn": "978-0132350884",
+    "category": "Technology",
+    "status": "available"
+  },
+  {
+    "id": "2",
+    "title": "The Pragmatic Programmer",
+    "author": "David Thomas, Andrew Hunt",
+    "isbn": "978-0135957059",
+    "category": "Technology",
+    "status": "available"
+  },
+  {
+    "id": "3",
+    "title": "Design Patterns",
+    "author": "Gang of Four",
+    "isbn": "978-0201633610",
+    "category": "Technology",
+    "status": "available"
+  },
+  {
+    "id": "6",
+    "title": "Deep Work",
+    "author": "Cal Newport",
+    "isbn": "978-1455586691",
+    "category": "Productivity",
+    "status": "checked_out",
+    "dueDate": "2026-02-27",
+    "borrowedBy": "Unknown"
+  },
+  {
+    "id": "7",
+    "title": "Atomic Habits",
+    "author": "James Clear",
+    "isbn": "978-0735211292",
+    "category": "Productivity",
+    "status": "checked_out",
+    "dueDate": "2025-02-25",
+    "borrowedBy": "Alex Brown"
+  },
+  {
+    "id": "8",
+    "title": "game of thrones",
+    "author": "RR",
+    "isbn": "123123",
+    "category": "Roman",
+    "status": "checked_out",
+    "dueDate": "2026-02-27",
+    "borrowedBy": "ali zhour",
+    "borrowedByPhone": "78868560"
+  }
+]

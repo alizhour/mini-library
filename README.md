@@ -1,36 +1,129 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Aspire – Mini Library Dashboard
 
-## Getting Started
+A small full-stack library app: **Next.js** frontend and **NestJS** backend with JWT auth and role-based access (admin / user). Books data is stored in a JSON file; replace with a real database when needed.
 
-First, run the development server:
+## What’s included
+
+- **Frontend** (root): Next.js 16, MUI, Redux, auth (login, refresh), library dashboard with stats, book list (search, filter, sort, pagination), add/edit/delete books, check-out and check-in with borrower name and phone.
+- **Backend** (`/backend`): NestJS API on port 3001 – auth (login, refresh), books CRUD and check-out/check-in, JWT guard and admin-only write operations.
+- **Roles**: **admin** – full access; **user** – view and search only.
+
+## Prerequisites
+
+- **Node.js** 18+ (or 20+)
+- **Yarn** (or npm)
+
+## Quick start
+
+### 1. Clone and install
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/YOUR_USERNAME/aspire.git
+cd aspire
+yarn install
+cd backend && yarn install && cd ..
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Run the backend
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+From the project root:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+cd backend
+yarn start:dev
+```
 
-## Learn More
+API runs at **http://localhost:3001**. Books are stored in `backend/src/dummy-data/books.json`.
 
-To learn more about Next.js, take a look at the following resources:
+### 3. Run the frontend
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+In a new terminal, from the project root:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+yarn dev
+```
 
-## Deploy on Vercel
+App runs at **http://localhost:3000**. Use the login page to sign in.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### 4. Test users
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Email             | Password   | Role  |
+|-------------------|------------|-------|
+| admin@aspire.com  | password123 | admin |
+| user@aspire.com    | password123 | user  |
+
+(Change these and use a real auth store in production.)
+
+## Environment variables
+
+**Frontend** (optional; defaults work for local dev):
+
+| Variable              | Description                    | Default              |
+|-----------------------|--------------------------------|----------------------|
+| `NEXT_PUBLIC_API_URL`  | Backend API base URL           | `http://localhost:3001` |
+
+**Backend** (optional):
+
+| Variable   | Description           | Default (dev)        |
+|------------|-----------------------|----------------------|
+| `PORT`     | Server port           | `3001`               |
+| `JWT_SECRET` | Secret for JWT signing | (dev fallback in code) |
+
+For production, set `JWT_SECRET` and use strong passwords / a real user store.
+
+## Project structure
+
+```
+aspire/
+├── src/                 # Next.js app (pages, components, store, api)
+├── backend/
+│   ├── src/
+│   │   ├── auth/        # Login, refresh, JWT guard, roles
+│   │   ├── books/       # Books CRUD, check-out/check-in
+│   │   └── dummy-data/  # users (auth), books.json (persisted books)
+│   └── package.json
+├── package.json
+├── .gitignore
+└── README.md
+```
+
+## Scripts
+
+**Root (frontend):**
+
+- `yarn dev` – start Next.js dev server
+- `yarn build` – production build
+- `yarn start` – run production server
+- `yarn lint` – run ESLint
+
+**Backend:**
+
+- `yarn start:dev` – NestJS with watch mode
+- `yarn build` – compile to `dist/`
+- `yarn start` – run compiled app
+- `yarn lint` – run ESLint
+
+## Pushing to GitHub
+
+1. Create a new repo on GitHub (no need to add a README or .gitignore there).
+2. From your local project:
+
+```bash
+git init
+git add .
+git commit -m "Initial commit: Aspire library dashboard"
+git branch -M main
+git remote add origin https://github.com/YOUR_USERNAME/aspire.git
+git push -u origin main
+```
+
+If you use SSH:
+
+```bash
+git remote add origin git@github.com:YOUR_USERNAME/aspire.git
+git push -u origin main
+```
+
+## License
+
+Private / unlicensed. Adjust as needed for your use.
