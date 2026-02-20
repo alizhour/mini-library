@@ -40,10 +40,16 @@ yarn-error.log*
 
 # env files (do not commit secrets)
 .env
+.env.*
 .env.local
 .env.development.local
 .env.test.local
 .env.production.local
+.env.production.example
+
+# deployment (server-specific, do not commit)
+deploy.sh
+/deploy/
 
 # vercel
 .vercel
