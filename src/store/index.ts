@@ -41,7 +41,10 @@ const persistConfig = {
     for (const key of KNOWN_REDUCER_KEYS) {
       if (key in state) cleaned[key] = state[key];
     }
-    return Promise.resolve(cleaned);
+    // Preserve _persist so redux-persist types are satisfied
+    if ("_persist" in state && state._persist != null) cleaned._persist = state._persist;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return Promise.resolve(cleaned as any);
   },
 };
 
