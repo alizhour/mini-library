@@ -32,6 +32,11 @@ export class BooksController {
     return this.booksService.getStats();
   }
 
+  @Get('ai/due-alerts')
+  getDueAlerts() {
+    return this.booksService.getDueAlerts();
+  }
+
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.booksService.findOne(id);

@@ -197,4 +197,67 @@ export class BooksService {
       checkoutsThisWeek,
     };
   }
+
+  /**
+   * AI-style feature: due soon & overdue – checked-out books that are overdue
+   * or due within the next 7 days, with priority for follow-up.
+   */
+  getDueAlerts(): {
+    bookId: string;
+    title: string;
+    dueDate: string;
+    borrowedBy: string;
+    borrowedByPhone?: string;
+    priority: 'overdue' | 'due_soon';
+    daysUntilDue: number;
+    suggestion: string;
+  }[] {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const todayStr = today.toISOString().slice(0, 10);
+    const in7Days = new Date(today);
+    in7Days.setDate(in7Days.getDate() + 7);
+    const in7DaysStr = in7Days.toISOString().slice(0, 10);
+
+    const alerts: {
+      bookId: string;
+      title: string;
+      dueDate: string;
+      borrowedBy: string;
+      borrowedByPhone?: string;
+      priority: 'overdue' | 'due_soon';
+      daysUntilDue: number;
+      suggestion: string;
+    }[] = [];
+
+    for (const book of this.books) {
+      if (book.status !== 'checked_out' || !book.dueDate) continue;
+      const due = book.dueDate;
+      if (due > in7DaysStr) continue;
+
+      const dueDate = new Date(due + 'T00:00:00');
+      const daysUntilDue = Math.ceil(
+        (dueDate.getTime() - today.getTime()) / (24 * 60 * 60 * 1000),
+      );
+      const isOverdue = due < todayStr;
+
+      alerts.push({
+        bookId: book.id,
+        title: book.title,
+        dueDate: book.dueDate,
+        borrowedBy: book.borrowedBy ?? 'Unknown',
+        borrowedByPhone: book.borrowedByPhone,
+        priority: isOverdue ? 'overdue' : 'due_soon',
+        daysUntilDue,
+        suggestion: isOverdue
+          ? 'Contact borrower for return'
+          : daysUntilDue <= 2
+            ? 'Consider sending a reminder'
+            : 'Due soon',
+      });
+    }
+
+    alerts.sort((a, b) => a.daysUntilDue - b.daysUntilDue);
+    return alerts;
+  }
 }

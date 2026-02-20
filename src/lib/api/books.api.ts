@@ -5,6 +5,7 @@ import type {
   UpdateBookDto,
   BooksStats,
   CheckOutBody,
+  DueAlert,
 } from "@/types/books";
 
 const BASE = "/books";
@@ -18,6 +19,11 @@ export async function fetchBooks(search?: string): Promise<Book[]> {
 
 export async function fetchBooksStats(): Promise<BooksStats> {
   const { data } = await api.get<BooksStats>(`${BASE}/stats`);
+  return data;
+}
+
+export async function fetchDueAlerts(): Promise<DueAlert[]> {
+  const { data } = await api.get<DueAlert[]>(`${BASE}/ai/due-alerts`);
   return data;
 }
 

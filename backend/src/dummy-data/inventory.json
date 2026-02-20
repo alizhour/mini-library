@@ -1,0 +1,58 @@
+[
+  {
+    "id": "2",
+    "name": "USB-C Hub",
+    "quantity": 9,
+    "category": "Electronics",
+    "status": "low_stock",
+    "sku": "ELEC-HUB-002",
+    "lowStockThreshold": 15,
+    "unit": "units",
+    "lastRestocked": "2026-02-20",
+    "updatedAt": "2026-02-20T22:39:29.011Z"
+  },
+  {
+    "id": "3",
+    "name": "Office Chair",
+    "quantity": 0,
+    "category": "Furniture",
+    "status": "ordered",
+    "sku": "FURN-CHAIR-001",
+    "lowStockThreshold": 5,
+    "unit": "units",
+    "updatedAt": "2025-02-21T12:00:00.000Z"
+  },
+  {
+    "id": "4",
+    "name": "Wireless Mouse",
+    "quantity": 120,
+    "category": "Electronics",
+    "status": "in_stock",
+    "sku": "ELEC-MOUSE-003",
+    "lowStockThreshold": 20,
+    "unit": "units",
+    "updatedAt": "2025-02-21T12:00:00.000Z"
+  },
+  {
+    "id": "5",
+    "name": "Legacy Keyboard v1",
+    "quantity": 3,
+    "category": "Electronics",
+    "status": "discontinued",
+    "sku": "ELEC-KB-OLD",
+    "lowStockThreshold": 0,
+    "unit": "units",
+    "updatedAt": "2025-02-21T12:00:00.000Z"
+  },
+  {
+    "id": "6",
+    "name": "HDMI",
+    "quantity": 20,
+    "category": "Electronics",
+    "status": "in_stock",
+    "lowStockThreshold": 20,
+    "sku": "HDM-1201",
+    "unit": "units",
+    "updatedAt": "2026-02-20T22:44:57.458Z"
+  }
+]

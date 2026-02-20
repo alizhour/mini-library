@@ -7,7 +7,7 @@ import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { dummyUsers } from '../dummy-data/users';
 
-const ACCESS_TOKEN_EXPIRY = '10s';
+const ACCESS_TOKEN_EXPIRY = '15m';
 const REFRESH_TOKEN_EXPIRY = '7d';
 
 export interface JwtPayload {

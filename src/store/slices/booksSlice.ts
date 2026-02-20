@@ -4,6 +4,7 @@ import type {
   BooksStats,
   CreateBookDto,
   UpdateBookDto,
+  DueAlert,
 } from "@/types/books";
 import * as booksApi from "@/lib/api/books.api";
 
@@ -23,6 +24,17 @@ export const fetchBooksStats = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       return await booksApi.fetchBooksStats();
+    } catch (e) {
+      return rejectWithValue(e);
+    }
+  },
+);
+
+export const fetchDueAlerts = createAsyncThunk(
+  "books/fetchDueAlerts",
+  async (_, { rejectWithValue }) => {
+    try {
+      return await booksApi.fetchDueAlerts();
     } catch (e) {
       return rejectWithValue(e);
     }
@@ -100,16 +112,20 @@ export const checkInBook = createAsyncThunk(
 interface BooksState {
   books: Book[];
   stats: BooksStats | null;
+  dueAlerts: DueAlert[];
   loading: boolean;
   statsLoading: boolean;
+  dueAlertsLoading: boolean;
   error: string | null;
 }
 
 const initialState: BooksState = {
   books: [],
   stats: null,
+  dueAlerts: [],
   loading: false,
   statsLoading: false,
+  dueAlertsLoading: false,
   error: null,
 };
 
@@ -146,6 +162,17 @@ const booksSlice = createSlice({
       })
       .addCase(fetchBooksStats.rejected, (s) => {
         s.statsLoading = false;
+      })
+      // fetchDueAlerts
+      .addCase(fetchDueAlerts.pending, (s) => {
+        s.dueAlertsLoading = true;
+      })
+      .addCase(fetchDueAlerts.fulfilled, (s, a) => {
+        s.dueAlertsLoading = false;
+        s.dueAlerts = a.payload;
+      })
+      .addCase(fetchDueAlerts.rejected, (s) => {
+        s.dueAlertsLoading = false;
       })
       // createBook
       .addCase(createBook.fulfilled, (s, a) => {

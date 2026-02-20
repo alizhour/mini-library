@@ -43,3 +43,15 @@ export interface BooksStats {
   byCategory: { name: string; count: number; fill: string }[];
   checkoutsThisWeek: { day: string; checkouts: number; returns: number }[];
 }
+
+/** AI due alerts from GET /books/ai/due-alerts. */
+export interface DueAlert {
+  bookId: string;
+  title: string;
+  dueDate: string;
+  borrowedBy: string;
+  borrowedByPhone?: string;
+  priority: "overdue" | "due_soon";
+  daysUntilDue: number;
+  suggestion: string;
+}

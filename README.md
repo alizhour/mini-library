@@ -103,6 +103,75 @@ aspire/
 - `yarn start` – run compiled app
 - `yarn lint` – run ESLint
 
+## Production deployment (Contabo + Nginx + Certbot)
+
+- **Frontend:** https://library.zhour.online (Next.js on port 5000)
+- **Backend:** https://library-api.zhour.online (NestJS on port 5001)
+
+### First-time server setup
+
+1. Point DNS for `library.zhour.online` and `library-api.zhour.online` to your server IP (A records).
+2. SSH into the server and run (replace `YOUR_USER` with your SSH user):
+
+```bash
+sudo DEPLOY_USER=YOUR_USER bash deploy/setup-server.sh
+```
+
+This installs Nginx, Certbot, Node 20, Yarn, PM2, clones the repo, configures Nginx, requests SSL certificates, and runs the first deploy. If Certbot fails (e.g. DNS not ready), run later:
+
+```bash
+sudo certbot --nginx -d library.zhour.online -d library-api.zhour.online
+```
+
+3. Set a strong `JWT_SECRET` on the server (optional; setup creates one in `.env`):
+
+```bash
+echo "JWT_SECRET=your-random-secret" >> /var/www/mini-library/.env
+```
+
+### Deploy updates (after first setup)
+
+**From your Mac (recommended – same as Wellness Mend “remote” deploy):**
+
+```bash
+./deploy.sh preprod remote
+```
+
+This syncs the repo to the server (rsync) and runs install + build + PM2 there. Uses SSH host `contabo-new` by default (set in `~/.ssh/config`). Override with:
+
+```bash
+SERVER_HOST=your-server DEPLOY_PATH=/var/www/mini-library ./deploy.sh preprod remote
+```
+
+Other commands:
+
+```bash
+./deploy.sh preprod status        # PM2 status on server
+./deploy.sh preprod logs          # stream logs
+./deploy.sh preprod logs library-backend
+./deploy.sh preprod nginx         # sync and reload nginx config
+./deploy.sh preprod help          # help
+```
+
+**On the server (e.g. after git pull):**
+
+```bash
+cd /var/www/mini-library
+./deploy/deploy.sh
+```
+
+### Files added for production
+
+| File | Purpose |
+|------|--------|
+| `deploy/nginx-library.conf` | Nginx server blocks for frontend (5000) and API (5001) |
+| `deploy/ecosystem.config.cjs` | PM2 config for frontend and backend processes |
+| `deploy/deploy.sh` | Pull, install, build, restart PM2 (run on server) |
+| `deploy/setup-server.sh` | One-time: install Nginx, Certbot, Node, clone repo, SSL, first deploy |
+| `.env.production.example` | Example: `NEXT_PUBLIC_API_URL` for production build |
+
+---
+
 ## Pushing to GitHub
 
 1. Create a new repo on GitHub (no need to add a README or .gitignore there).

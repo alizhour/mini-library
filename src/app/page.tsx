@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
+import Link from "next/link";
 import {
   Box,
   AppBar,
@@ -45,6 +46,7 @@ import {
 } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
 import DashboardIcon from "@mui/icons-material/Dashboard";
+import Inventory2Icon from "@mui/icons-material/Inventory2";
 import SearchIcon from "@mui/icons-material/Search";
 import AddIcon from "@mui/icons-material/Add";
 import EditIcon from "@mui/icons-material/Edit";
@@ -54,6 +56,7 @@ import LoginIcon from "@mui/icons-material/Login";
 import FileDownloadIcon from "@mui/icons-material/FileDownload";
 import FilterListIcon from "@mui/icons-material/FilterList";
 import LogoutIcon from "@mui/icons-material/Logout";
+import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import {
   BarChart,
   Bar,
@@ -72,6 +75,7 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
   fetchBooks,
   fetchBooksStats,
+  fetchDueAlerts,
   createBook,
   updateBook,
   deleteBook,
@@ -115,7 +119,7 @@ export default function DashboardPage() {
   const router = useRouter();
   const userRole = useAppSelector(selectUserRole);
   const isAdmin = userRole === "admin";
-  const { books, stats, loading, statsLoading, error } = useAppSelector((s) => s.books);
+  const { books, stats, dueAlerts, loading, statsLoading, dueAlertsLoading, error } = useAppSelector((s) => s.books);
 
   const [drawerOpen, setDrawerOpen] = useState(!isMobile);
   const [search, setSearch] = useState("");
@@ -146,6 +150,7 @@ export default function DashboardPage() {
   useEffect(() => {
     void dispatch(fetchBooks());
     void dispatch(fetchBooksStats());
+    void dispatch(fetchDueAlerts());
   }, [dispatch]);
 
   const categories = useMemo(() => {
@@ -239,6 +244,7 @@ export default function DashboardPage() {
       })
     ).then(() => {
       void dispatch(fetchBooksStats());
+      void dispatch(fetchDueAlerts());
     });
     setNewBook({ title: "", author: "", isbn: "", category: "Technology" });
     setAddDialogOpen(false);
@@ -269,13 +275,17 @@ export default function DashboardPage() {
       })
     ).then(() => {
       void dispatch(fetchBooksStats());
+      void dispatch(fetchDueAlerts());
       setEditDialogOpen(false);
       setEditingBook(null);
     });
   };
 
   const handleDelete = (id: string) =>
-    void dispatch(deleteBook(id)).then(() => dispatch(fetchBooksStats()));
+    void dispatch(deleteBook(id)).then(() => {
+      dispatch(fetchBooksStats());
+      dispatch(fetchDueAlerts());
+    });
 
   const handleCheckOutOpen = (book: Book) => {
     const inTwoWeeks = new Date();
@@ -300,23 +310,32 @@ export default function DashboardPage() {
       })
     ).then(() => {
       void dispatch(fetchBooksStats());
+      void dispatch(fetchDueAlerts());
       setCheckoutDialogOpen(false);
       setCheckoutBook(null);
     });
   };
 
   const handleCheckIn = (book: Book) =>
-    void dispatch(checkInBook(book.id)).then(() => dispatch(fetchBooksStats()));
+    void dispatch(checkInBook(book.id)).then(() => {
+      dispatch(fetchBooksStats());
+      dispatch(fetchDueAlerts());
+    });
 
+  const pathname = usePathname();
   const drawer = (
     <Box sx={{ pt: 2, pb: 2 }}>
       <Typography variant="h6" sx={{ px: 2, mb: 1, fontWeight: 600 }}>
-        Mini Library
+        Aspire
       </Typography>
       <List>
-        <ListItemButton selected>
+        <ListItemButton component={Link} href="/" selected={pathname === "/"}>
           <ListItemIcon><DashboardIcon /></ListItemIcon>
-          <ListItemText primary="Overview" />
+          <ListItemText primary="Library" />
+        </ListItemButton>
+        <ListItemButton component={Link} href="/inventory" selected={pathname === "/inventory"}>
+          <ListItemIcon><Inventory2Icon /></ListItemIcon>
+          <ListItemText primary="Inventory" />
         </ListItemButton>
       </List>
     </Box>
@@ -407,6 +426,41 @@ export default function DashboardPage() {
               </Card>
             </Grid>
           ))}
+        </Grid>
+
+        {/* AI Due soon & overdue */}
+        <Grid container spacing={3} sx={{ mb: 3 }}>
+          <Grid size={{ xs: 12, md: 6 }}>
+            <Paper sx={{ p: 2, borderRadius: 2, boxShadow: "0 2px 8px rgba(0,0,0,0.06)" }}>
+              <Typography variant="subtitle1" fontWeight={600} gutterBottom sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+                <AutoAwesomeIcon color="primary" fontSize="small" />
+                Due Soon & Overdue
+              </Typography>
+              {dueAlertsLoading ? (
+                <Box sx={{ height: 160, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <CircularProgress />
+                </Box>
+              ) : dueAlerts.length === 0 ? (
+                <Typography color="text.secondary" variant="body2" sx={{ py: 2 }}>
+                  No books due in the next 7 days or overdue.
+                </Typography>
+              ) : (
+                <Box component="ul" sx={{ m: 0, pl: 2.5, "& li": { py: 0.5 } }}>
+                  {dueAlerts.slice(0, 5).map((a) => (
+                    <li key={a.bookId}>
+                      <Typography variant="body2">
+                        <strong>{a.title}</strong> — Due {a.dueDate}
+                        {a.daysUntilDue < 0 ? ` (${Math.abs(a.daysUntilDue)} days overdue)` : a.daysUntilDue === 0 ? " (today)" : ` (in ${a.daysUntilDue} days)`}.
+                        Borrowed by {a.borrowedBy}. {a.suggestion}
+                        {" "}
+                        <Chip label={a.priority === "overdue" ? "Overdue" : "Due soon"} size="small" color={a.priority === "overdue" ? "error" : "warning"} sx={{ ml: 0.5 }} />
+                      </Typography>
+                    </li>
+                  ))}
+                </Box>
+              )}
+            </Paper>
+          </Grid>
         </Grid>
 
         {/* Charts */}
